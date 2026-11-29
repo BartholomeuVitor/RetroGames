@@ -1,0 +1,13 @@
+# .NET
+bin/
+obj/
+.vs/
+*.user
+*.suo
+
+# Node e React
+node_modules/
+dist/
+
+# Configurações privadas
+.env
