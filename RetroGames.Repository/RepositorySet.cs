@@ -9,6 +9,7 @@ public class RepositorySet : IRepositorySet
         JogoGenero = new JogoGeneroRepository(repositoryConfig);
         Genero = new GeneroRepository(repositoryConfig);
         CondicaoJogo = new CondicaoJogoRepository(repositoryConfig);
+        Usuario = new UsuarioRepository(repositoryConfig);
     }
 
     public IPlataformaRepository Plataforma { get; }
@@ -20,4 +21,6 @@ public class RepositorySet : IRepositorySet
     public IGeneroRepository Genero { get; }
 
     public ICondicaoJogoRepository CondicaoJogo { get; }
+
+    public IUsuarioRepository Usuario { get; }
 }

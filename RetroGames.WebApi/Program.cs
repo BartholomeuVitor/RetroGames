@@ -1,6 +1,7 @@
 using DotNetEnv;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
+using RetroGames.Services;
 using RetroGames.WebApi.ApiModels;
 using RetroGames.WebApi.ActionFilters;
 using RetroGames.WebApi.Configuration;
@@ -71,6 +72,25 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
 
 var app = builder.Build();
+
+var emailAdminInicial = app.Configuration["AdminInicial:Email"];
+var senhaAdminInicial = app.Configuration["AdminInicial:Senha"];
+if (string.IsNullOrWhiteSpace(emailAdminInicial)
+    || string.IsNullOrWhiteSpace(senhaAdminInicial))
+{
+    throw new InvalidOperationException(
+        "As variáveis AdminInicial__Email e AdminInicial__Senha estão ausentes ou vazias. " +
+        "Configure-as no arquivo .env na raiz do repositório.");
+}
+
+using (var escopo = app.Services.CreateScope())
+{
+    var autenticacaoService = escopo.ServiceProvider
+        .GetRequiredService<IAutenticacaoService>();
+    await autenticacaoService.GarantirAdministradorInicialAsync(
+        emailAdminInicial,
+        senhaAdminInicial);
+}
 
 app.UseExceptionHandler();
 
