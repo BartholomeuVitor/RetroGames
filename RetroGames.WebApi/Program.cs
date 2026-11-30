@@ -1,4 +1,8 @@
 using DotNetEnv;
+using FluentValidation;
+using Microsoft.AspNetCore.Mvc;
+using RetroGames.WebApi.ApiModels;
+using RetroGames.WebApi.ActionFilters;
 using RetroGames.WebApi.Configuration;
 using RetroGames.WebApi.Exceptions;
 
@@ -16,7 +20,43 @@ if (string.IsNullOrWhiteSpace(connectionString))
 
 builder.Services.AddRepositorios(connectionString);
 builder.Services.AddServicosDeNegocio();
-builder.Services.AddControllers();
+builder.Services.AddControllers(opcoes =>
+{
+    opcoes.Filters.Add<FluentValidationFilter>();
+    opcoes.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+});
+builder.Services.AddValidatorsFromAssemblyContaining<Program>();
+builder.Services.Configure<ApiBehaviorOptions>(opcoes =>
+{
+    opcoes.InvalidModelStateResponseFactory = contexto =>
+    {
+        var nomesParametros = contexto.ActionDescriptor.Parameters
+            .Select(parametro => parametro.Name)
+            .ToHashSet();
+
+        var erros = contexto.ModelState
+            .Where(item => item.Value is { Errors.Count: > 0 }
+                && item.Key.Length > 0
+                && item.Key != "$"
+                && !nomesParametros.Contains(item.Key))
+            .ToDictionary(
+                item => FluentValidationFilter.ParaCamelCase(item.Key.TrimStart('$', '.')),
+                item => item.Value!.Errors
+                    .Select(erro => erro.Exception is null
+                        && !string.IsNullOrWhiteSpace(erro.ErrorMessage)
+                            ? erro.ErrorMessage
+                            : "Valor inválido.")
+                    .ToArray());
+
+        return new BadRequestObjectResult(
+            new RetroGamesResponseApiModel<Dictionary<string, string[]>>
+            {
+                ResponseCode = ResponseCodes.MODEL_STATE_INVALIDO.Code,
+                ErrorMessage = ResponseCodes.MODEL_STATE_INVALIDO.DefaultMessage,
+                Data = erros,
+            });
+    };
+});
 builder.Services.AddOpenApi();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 builder.Services.AddProblemDetails();
