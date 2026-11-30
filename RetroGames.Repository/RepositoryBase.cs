@@ -14,8 +14,21 @@ public abstract class RepositoryBase
     protected async Task<MySqlConnection> AbrirConexaoAsync()
     {
         var conexao = new MySqlConnection(_repositoryConfig.ConnectionString);
-        await conexao.OpenAsync();
-        return conexao;
+        var aberta = false;
+
+        try
+        {
+            await conexao.OpenAsync();
+            aberta = true;
+            return conexao;
+        }
+        finally
+        {
+            if (!aberta)
+            {
+                await conexao.DisposeAsync();
+            }
+        }
     }
 
     protected MySqlCommand CriarComando(MySqlConnection conexao, string sql)
@@ -32,10 +45,7 @@ public abstract class RepositoryBase
     {
         try
         {
-            await using (comando)
-            {
-                return await comando.ExecuteNonQueryAsync();
-            }
+            return await comando.ExecuteNonQueryAsync();
         }
         catch (MySqlException excecao) when (excecao.Number == 1062)
         {
