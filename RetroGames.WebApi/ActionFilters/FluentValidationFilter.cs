@@ -1,13 +1,17 @@
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Mvc.Formatters;
 using RetroGames.WebApi.ApiModels;
+using System.Text.Json;
 
 namespace RetroGames.WebApi.ActionFilters;
 
-public class FluentValidationFilter : IAsyncActionFilter
+public class FluentValidationFilter : IAsyncActionFilter, IOrderedFilter
 {
     private readonly IServiceProvider _provider;
+
+    public int Order => -3000;
 
     public FluentValidationFilter(IServiceProvider provider)
     {
@@ -18,15 +22,28 @@ public class FluentValidationFilter : IAsyncActionFilter
         ActionExecutingContext context,
         ActionExecutionDelegate proximo)
     {
-        foreach (var argumento in context.ActionArguments.Values)
+        foreach (var parametro in context.ActionDescriptor.Parameters)
         {
+            context.ActionArguments.TryGetValue(parametro.Name, out var argumento);
+
             if (argumento is null)
             {
-                context.Result = new BadRequestObjectResult(new RetroGamesResponseApiModel
+                var possuiErroDeParsing = context.ModelState.Values
+                    .SelectMany(estado => estado.Errors)
+                    .Any(erro => erro.Exception is JsonException or InputFormatterException);
+                if (possuiErroDeParsing)
                 {
-                    ResponseCode = ResponseCodes.MODEL_NULL.Code,
-                    ErrorMessage = ResponseCodes.MODEL_NULL.DefaultMessage,
-                });
+                    await proximo();
+                    return;
+                }
+
+                context.Result = new BadRequestObjectResult(
+                    new RetroGamesResponseApiModel<Dictionary<string, string[]>>
+                    {
+                        ResponseCode = ResponseCodes.MODEL_NULL.Code,
+                        ErrorMessage = ResponseCodes.MODEL_NULL.DefaultMessage,
+                        Data = null,
+                    });
                 return;
             }
 

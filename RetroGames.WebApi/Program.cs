@@ -30,6 +30,18 @@ builder.Services.Configure<ApiBehaviorOptions>(opcoes =>
 {
     opcoes.InvalidModelStateResponseFactory = contexto =>
     {
+        if (contexto.ModelState.TryGetValue(string.Empty, out var errosModeloNulo)
+            && errosModeloNulo.Errors.Count > 0)
+        {
+            return new BadRequestObjectResult(
+                new RetroGamesResponseApiModel<Dictionary<string, string[]>>
+                {
+                    ResponseCode = ResponseCodes.MODEL_NULL.Code,
+                    ErrorMessage = ResponseCodes.MODEL_NULL.DefaultMessage,
+                    Data = null,
+                });
+        }
+
         var nomesParametros = contexto.ActionDescriptor.Parameters
             .Select(parametro => parametro.Name)
             .ToHashSet();
@@ -42,10 +54,7 @@ builder.Services.Configure<ApiBehaviorOptions>(opcoes =>
             .ToDictionary(
                 item => FluentValidationFilter.ParaCamelCase(item.Key.TrimStart('$', '.')),
                 item => item.Value!.Errors
-                    .Select(erro => erro.Exception is null
-                        && !string.IsNullOrWhiteSpace(erro.ErrorMessage)
-                            ? erro.ErrorMessage
-                            : "Valor inválido.")
+                    .Select(_ => "Valor inválido.")
                     .ToArray());
 
         return new BadRequestObjectResult(
