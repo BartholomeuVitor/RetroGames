@@ -13,7 +13,11 @@ public abstract class RepositoryBase
 
     protected async Task<MySqlConnection> AbrirConexaoAsync()
     {
-        var conexao = new MySqlConnection(_repositoryConfig.ConnectionString);
+        var configuracaoConexao = new MySqlConnectionStringBuilder(_repositoryConfig.ConnectionString)
+        {
+            AutoEnlist = true,
+        };
+        var conexao = new MySqlConnection(configuracaoConexao.ConnectionString);
         var aberta = false;
 
         try
