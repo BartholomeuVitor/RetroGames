@@ -58,6 +58,7 @@ public class JogoService : IJogoService
     {
         jogo.Nome = jogo.Nome.Trim();
         jogo.Ativo = true;
+        jogo.DataCadastro = DateTime.UtcNow;
         await ValidarReferenciasAsync(jogo, idsGeneros);
 
         var transactionOptions = new TransactionOptions
@@ -81,11 +82,13 @@ public class JogoService : IJogoService
 
     public async Task AlterarAsync(Jogo jogo, IReadOnlyCollection<int> idsGeneros)
     {
-        if (await _repositorio.Jogo.BuscarPorIdAsync(jogo.Id) is null)
+        var jogoExistente = await _repositorio.Jogo.BuscarPorIdAsync(jogo.Id);
+        if (jogoExistente is null)
         {
             throw new BusinessRuleException(BusinessErrors.JOGO_NAO_ENCONTRADO);
         }
 
+        jogo.DataCadastro = jogoExistente.DataCadastro;
         await ValidarReferenciasAsync(jogo, idsGeneros);
 
         var transactionOptions = new TransactionOptions

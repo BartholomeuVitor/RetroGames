@@ -60,4 +60,51 @@ public class JogoController : ControllerBase
             Data = jogo.ParaResponse(),
         });
     }
+
+    [HttpPost]
+    public async Task<IActionResult> Inserir(InserirJogoRequestApiModel request)
+    {
+        var criado = await _jogoService.InserirAsync(
+            request.ParaModel(),
+            request.IdsGeneros);
+        var detalhe = await _jogoService.BuscarPorIdAsync(criado.Id);
+
+        return CreatedAtAction(
+            nameof(ListarPorId),
+            new { id = criado.Id },
+            new RetroGamesResponseApiModel<ListarPorIdJogoResponseApiModel>
+            {
+                ResponseCode = ResponseCodes.SUCESSO,
+                ErrorMessage = null,
+                Data = detalhe.ParaResponse(),
+            });
+    }
+
+    [HttpPut("{id:int}")]
+    public async Task<IActionResult> Alterar(int id, AlterarJogoRequestApiModel request)
+    {
+        await _jogoService.AlterarAsync(
+            request.ParaModel(id),
+            request.IdsGeneros);
+        var detalhe = await _jogoService.BuscarPorIdAsync(id);
+
+        return Ok(new RetroGamesResponseApiModel<ListarPorIdJogoResponseApiModel>
+        {
+            ResponseCode = ResponseCodes.SUCESSO,
+            ErrorMessage = null,
+            Data = detalhe.ParaResponse(),
+        });
+    }
+
+    [HttpDelete("{id:int}")]
+    public async Task<IActionResult> Excluir(int id)
+    {
+        await _jogoService.DesativarAsync(id);
+
+        return Ok(new RetroGamesResponseApiModel
+        {
+            ResponseCode = ResponseCodes.SUCESSO,
+            ErrorMessage = null,
+        });
+    }
 }
