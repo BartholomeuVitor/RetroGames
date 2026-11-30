@@ -1,11 +1,13 @@
 using DotNetEnv;
 using FluentValidation;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RetroGames.Services;
 using RetroGames.WebApi.ApiModels;
 using RetroGames.WebApi.ActionFilters;
 using RetroGames.WebApi.Configuration;
 using RetroGames.WebApi.Exceptions;
+using RetroGames.WebApi.Services;
 
 Env.TraversePath().Load();
 
@@ -21,6 +23,12 @@ if (string.IsNullOrWhiteSpace(connectionString))
 
 builder.Services.AddRepositorios(connectionString);
 builder.Services.AddServicosDeNegocio();
+builder.Services.AddAutenticacaoPorCookie();
+builder.Services.AddAutorizacao();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<UsuarioAtualService>();
+builder.Services.AddScoped<IUsuarioAtualService>(
+    provider => provider.GetRequiredService<UsuarioAtualService>());
 builder.Services.AddControllers(opcoes =>
 {
     opcoes.Filters.Add<FluentValidationFilter>();
@@ -96,12 +104,14 @@ app.UseExceptionHandler();
 
 if (app.Environment.IsDevelopment())
 {
-    app.MapOpenApi();
+    app.MapOpenApi().AllowAnonymous();
     app.UseSwaggerUI(options =>
         options.SwaggerEndpoint("/openapi/v1.json", "RetroGames API v1"));
 }
 
 app.UseHttpsRedirection();
+
+app.UseAuthentication();
 
 app.UseAuthorization();
 
