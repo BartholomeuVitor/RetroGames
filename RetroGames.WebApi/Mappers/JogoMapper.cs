@@ -44,6 +44,7 @@ public static class JogoMapper
         string? Nome,
         int? IdPlataforma,
         int? IdGenero,
+        bool IncluirInativos,
         int Limite,
         int Deslocamento) ParaFiltro(this ListarJogoRequestApiModel requisicao)
     {
@@ -51,6 +52,7 @@ public static class JogoMapper
             requisicao.Busca,
             requisicao.IdPlataforma,
             requisicao.IdGenero,
+            requisicao.IncluirInativos,
             requisicao.TamanhoPagina,
             (requisicao.Pagina - 1) * requisicao.TamanhoPagina);
     }

@@ -7,16 +7,19 @@ namespace RetroGames.Services;
 public class JogoService : IJogoService
 {
     private readonly IRepositorySet _repositorio;
+    private readonly IUsuarioAtualService _usuarioAtual;
 
-    public JogoService(IRepositorySet repositorio)
+    public JogoService(IRepositorySet repositorio, IUsuarioAtualService usuarioAtual)
     {
         _repositorio = repositorio;
+        _usuarioAtual = usuarioAtual;
     }
 
     public async Task<(IReadOnlyList<JogoDetalheServiceModel> Jogos, long TotalRegistros)> ListarAsync(
         string? nome,
         int? idPlataforma,
         int? idGenero,
+        bool incluirInativos,
         int limite,
         int deslocamento)
     {
@@ -36,7 +39,8 @@ public class JogoService : IJogoService
             idPlataforma,
             idsJogos,
             limite,
-            deslocamento);
+            deslocamento,
+            incluirInativos && _usuarioAtual.EhAdministrador);
 
         var detalhes = await MontarDetalhesAsync(jogos);
         return (detalhes, totalRegistros);
@@ -45,7 +49,7 @@ public class JogoService : IJogoService
     public async Task<JogoDetalheServiceModel> BuscarPorIdAsync(int id)
     {
         var jogo = await _repositorio.Jogo.BuscarPorIdAsync(id);
-        if (jogo is null)
+        if (jogo is null || (!jogo.Ativo && !_usuarioAtual.EhAdministrador))
         {
             throw new BusinessRuleException(BusinessErrors.JOGO_NAO_ENCONTRADO);
         }

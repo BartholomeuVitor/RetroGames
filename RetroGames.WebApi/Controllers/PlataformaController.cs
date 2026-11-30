@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RetroGames.Services;
 using RetroGames.WebApi.ApiModels;
+using RetroGames.WebApi.Configuration;
 using RetroGames.WebApi.Mappers;
 
 namespace RetroGames.WebApi.Controllers;
@@ -49,6 +50,7 @@ public class PlataformaController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Policy = Politicas.Administrador)]
     public async Task<IActionResult> Inserir(InserirPlataformaRequestApiModel request)
     {
         var criada = await _plataformaService.InserirAsync(request.ParaModel());
@@ -65,6 +67,7 @@ public class PlataformaController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Policy = Politicas.Administrador)]
     public async Task<IActionResult> Alterar(int id, AlterarPlataformaRequestApiModel request)
     {
         await _plataformaService.AlterarAsync(request.ParaModel(id));
@@ -79,6 +82,7 @@ public class PlataformaController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Policy = Politicas.Administrador)]
     public async Task<IActionResult> Excluir(int id)
     {
         await _plataformaService.ExcluirAsync(id);

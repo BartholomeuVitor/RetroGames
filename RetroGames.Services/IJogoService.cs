@@ -8,6 +8,7 @@ public interface IJogoService
         string? nome,
         int? idPlataforma,
         int? idGenero,
+        bool incluirInativos,
         int limite,
         int deslocamento);
 

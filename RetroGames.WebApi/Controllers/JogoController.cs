@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using RetroGames.Services;
 using RetroGames.WebApi.ApiModels;
+using RetroGames.WebApi.Configuration;
 using RetroGames.WebApi.Mappers;
 
 namespace RetroGames.WebApi.Controllers;
@@ -21,11 +22,13 @@ public class JogoController : ControllerBase
     [AllowAnonymous]
     public async Task<IActionResult> Listar([FromQuery] ListarJogoRequestApiModel requisicao)
     {
-        var (nome, idPlataforma, idGenero, limite, deslocamento) = requisicao.ParaFiltro();
+        var (nome, idPlataforma, idGenero, incluirInativos, limite, deslocamento) =
+            requisicao.ParaFiltro();
         var (jogos, totalRegistros) = await _jogoService.ListarAsync(
             nome,
             idPlataforma,
             idGenero,
+            incluirInativos,
             limite,
             deslocamento);
 
@@ -62,6 +65,7 @@ public class JogoController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Policy = Politicas.Administrador)]
     public async Task<IActionResult> Inserir(InserirJogoRequestApiModel request)
     {
         var criado = await _jogoService.InserirAsync(
@@ -81,6 +85,7 @@ public class JogoController : ControllerBase
     }
 
     [HttpPut("{id:int}")]
+    [Authorize(Policy = Politicas.Administrador)]
     public async Task<IActionResult> Alterar(int id, AlterarJogoRequestApiModel request)
     {
         await _jogoService.AlterarAsync(
@@ -97,6 +102,7 @@ public class JogoController : ControllerBase
     }
 
     [HttpDelete("{id:int}")]
+    [Authorize(Policy = Politicas.Administrador)]
     public async Task<IActionResult> Excluir(int id)
     {
         await _jogoService.DesativarAsync(id);
