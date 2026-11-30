@@ -1,17 +1,30 @@
+using DotNetEnv;
+using RetroGames.WebApi.Configuration;
+
+Env.TraversePath().Load();
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+var connectionString = builder.Configuration.GetConnectionString("Default");
+if (string.IsNullOrWhiteSpace(connectionString))
+{
+    throw new InvalidOperationException(
+        "A variável ConnectionStrings__Default está ausente ou vazia. " +
+        "Configure-a no arquivo .env na raiz do repositório.");
+}
 
+builder.Services.AddRepositorios(connectionString);
+builder.Services.AddServicosDeNegocio();
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+    app.UseSwaggerUI(options =>
+        options.SwaggerEndpoint("/openapi/v1.json", "RetroGames API v1"));
 }
 
 app.UseHttpsRedirection();
