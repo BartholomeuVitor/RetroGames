@@ -1,6 +1,7 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import Layout from './componentes/Layout.jsx'
 import Catalogo from './paginas/Catalogo.jsx'
+import DetalheJogo from './paginas/DetalheJogo.jsx'
 import NaoEncontrada from './paginas/NaoEncontrada.jsx'
 
 function App() {
@@ -9,14 +10,7 @@ function App() {
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<Catalogo />} />
-          <Route
-            path="jogos/:id"
-            element={
-              <p className="alert alert-info" role="status">
-                O detalhe do jogo será implementado na próxima etapa.
-              </p>
-            }
-          />
+          <Route path="jogos/:id" element={<DetalheJogo />} />
           <Route path="*" element={<NaoEncontrada />} />
         </Route>
       </Routes>
