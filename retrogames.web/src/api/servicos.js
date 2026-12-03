@@ -1,23 +1,11 @@
+
 import api from './api.js'
 
 export const jogoApi = {
-  async listar({
-    busca,
-    idPlataforma,
-    idGenero,
-    pagina,
-    tamanhoPagina,
-  } = {}) {
+  async listar({ busca, idPlataforma, idGenero, pagina, tamanhoPagina } = {}) {
     const resposta = await api.get('/Jogo', {
-      params: {
-        busca,
-        idPlataforma,
-        idGenero,
-        pagina,
-        tamanhoPagina,
-      },
+      params: { busca, idPlataforma, idGenero, pagina, tamanhoPagina },
     })
-
     return resposta.data.data
   },
 
@@ -44,6 +32,25 @@ export const generoApi = {
 export const condicaoJogoApi = {
   async listar() {
     const resposta = await api.get('/CondicaoJogo')
+    return resposta.data.data
+  },
+}
+
+export const autenticacaoApi = {
+  async entrar(email, senha) {
+    const resposta = await api.post('/Autenticacao/login', {
+      email,
+      senha,
+    })
+    return resposta.data.data
+  },
+
+  async sair() {
+    await api.post('/Autenticacao/logout')
+  },
+
+  async usuarioAtual() {
+    const resposta = await api.get('/Autenticacao/eu')
     return resposta.data.data
   },
 }
