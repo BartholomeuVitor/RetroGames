@@ -2,9 +2,23 @@
 import api from './api.js'
 
 export const jogoApi = {
-  async listar({ busca, idPlataforma, idGenero, pagina, tamanhoPagina } = {}) {
+  async listar({
+    busca,
+    idPlataforma,
+    idGenero,
+    pagina,
+    tamanhoPagina,
+    incluirInativos,
+  } = {}) {
     const resposta = await api.get('/Jogo', {
-      params: { busca, idPlataforma, idGenero, pagina, tamanhoPagina },
+      params: {
+        busca,
+        idPlataforma,
+        idGenero,
+        pagina,
+        tamanhoPagina,
+        incluirInativos,
+      },
     })
     return resposta.data.data
   },
@@ -13,12 +27,45 @@ export const jogoApi = {
     const resposta = await api.get(`/Jogo/${id}`)
     return resposta.data.data
   },
+
+  async inserir(jogo) {
+    const resposta = await api.post('/Jogo', jogo)
+    return resposta.data.data
+  },
+
+  async alterar(id, jogo) {
+    const resposta = await api.put(`/Jogo/${id}`, jogo)
+    return resposta.data.data
+  },
+
+  async desativar(id) {
+    await api.delete(`/Jogo/${id}`)
+  },
 }
 
 export const plataformaApi = {
   async listar() {
     const resposta = await api.get('/Plataforma')
     return resposta.data.data
+  },
+
+  async buscarPorId(id) {
+    const resposta = await api.get(`/Plataforma/${id}`)
+    return resposta.data.data
+  },
+
+  async inserir(plataforma) {
+    const resposta = await api.post('/Plataforma', plataforma)
+    return resposta.data.data
+  },
+
+  async alterar(id, plataforma) {
+    const resposta = await api.put(`/Plataforma/${id}`, plataforma)
+    return resposta.data.data
+  },
+
+  async excluir(id) {
+    await api.delete(`/Plataforma/${id}`)
   },
 }
 

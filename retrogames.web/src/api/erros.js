@@ -15,3 +15,13 @@ export function obterMensagemErro(erro) {
 
   return 'Ocorreu um erro inesperado.'
 }
+
+export function obterErrosDeCampo(erro) {
+  const erros = erro?.response?.data?.data
+
+  if (!erros || typeof erros !== 'object' || Array.isArray(erros)) {
+    return {}
+  }
+
+  return erros
+}
