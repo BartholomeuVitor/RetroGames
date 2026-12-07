@@ -20,6 +20,31 @@ public class AutenticacaoController : ControllerBase
         _autenticacaoService = autenticacaoService;
     }
 
+    [HttpPost("cadastrar")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Cadastrar(CadastrarClienteRequestApiModel requisicao)
+    {
+        var usuario = await _autenticacaoService.CadastrarClienteAsync(
+            requisicao.Nome,
+            requisicao.Email,
+            requisicao.Senha);
+
+        var principal = usuario.ParaClaimsPrincipal();
+        await HttpContext.SignInAsync(
+            CookieAuthenticationDefaults.AuthenticationScheme,
+            principal);
+
+        return CreatedAtAction(
+            nameof(Eu),
+            routeValues: null,
+            value: new RetroGamesResponseApiModel<UsuarioLogadoResponseApiModel>
+            {
+                ResponseCode = ResponseCodes.SUCESSO,
+                ErrorMessage = null,
+                Data = ParaResponse(principal),
+            });
+    }
+
     [HttpPost("login")]
     [AllowAnonymous]
     public async Task<IActionResult> Login(LoginRequestApiModel requisicao)
