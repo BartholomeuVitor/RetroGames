@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { obterMensagemErro } from '../api/erros.js'
 import { jogoApi } from '../api/servicos.js'
 import { Carregando, MensagemErro } from '../componentes/MensagensEstado.jsx'
+import { useCarrinho } from '../hooks/useCarrinho.js'
 import { formatarPreco } from '../lib/formato.js'
 
 function DetalheJogo() {
@@ -11,6 +12,9 @@ function DetalheJogo() {
   const [carregando, setCarregando] = useState(true)
   const [mensagemErro, setMensagemErro] = useState('')
   const [tentativa, setTentativa] = useState(0)
+  const [mensagemCarrinho, setMensagemCarrinho] = useState('')
+  const [adicionado, setAdicionado] = useState(false)
+  const { adicionarJogo } = useCarrinho()
 
   useEffect(() => {
     let ativo = true
@@ -45,6 +49,18 @@ function DetalheJogo() {
 
   function tentarNovamente() {
     setTentativa((valor) => valor + 1)
+  }
+
+  function adicionarAoCarrinho() {
+    setMensagemCarrinho('')
+    setAdicionado(false)
+
+    try {
+      adicionarJogo(jogo)
+      setAdicionado(true)
+    } catch (erro) {
+      setMensagemCarrinho(erro.message)
+    }
   }
 
   if (carregando) {
@@ -122,6 +138,39 @@ function DetalheJogo() {
                 <dt className="col-sm-5">Estoque</dt>
                 <dd className="col-sm-7">{jogo.estoque}</dd>
               </dl>
+              {!jogo.ativo && (
+                <p className="mt-3 mb-0 text-danger" role="alert">
+                  Este jogo não está disponível para venda.
+                </p>
+              )}
+              {jogo.ativo && jogo.estoque <= 0 && (
+                <p className="mt-3 mb-0 text-danger" role="alert">
+                  Este jogo está esgotado.
+                </p>
+              )}
+              {mensagemCarrinho && (
+                <p className="mt-3 mb-0 text-danger" role="alert">
+                  {mensagemCarrinho}
+                </p>
+              )}
+              {adicionado && (
+                <div className="mt-3" role="status">
+                  <p className="mb-2 text-success">
+                    Jogo adicionado ao carrinho.
+                  </p>
+                  <Link className="btn btn-sm btn-outline-primary" to="/carrinho">
+                    Ir para o carrinho
+                  </Link>
+                </div>
+              )}
+              <button
+                className="btn btn-primary mt-3"
+                disabled={!jogo.ativo || jogo.estoque <= 0}
+                onClick={adicionarAoCarrinho}
+                type="button"
+              >
+                Adicionar ao carrinho
+              </button>
             </div>
           </section>
         </div>

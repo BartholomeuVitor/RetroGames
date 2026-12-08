@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import { Link, NavLink, useNavigate } from 'react-router-dom'
+import { useCarrinho } from '../hooks/useCarrinho.js'
 import { useAutenticacao } from '../hooks/useAutenticacao.js'
 
 function Navbar() {
   const { usuario, carregando, estaAutenticado, ehAdministrador, sair } =
     useAutenticacao()
+  const { quantidadeTotal } = useCarrinho()
   const ehCliente = estaAutenticado && usuario?.perfil === 'Cliente'
   const [saindo, setSaindo] = useState(false)
   const [mensagemErro, setMensagemErro] = useState('')
@@ -73,6 +75,7 @@ function Navbar() {
                         to="/carrinho"
                       >
                         Carrinho
+                        {quantidadeTotal > 0 && ` (${quantidadeTotal})`}
                       </NavLink>
                       <NavLink
                         className={({ isActive }) =>

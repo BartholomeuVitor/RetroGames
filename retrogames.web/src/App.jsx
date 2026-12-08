@@ -10,6 +10,7 @@ import AdministracaoPlataformas from './paginas/Administracao/AdministracaoPlata
 import EditarJogo from './paginas/Administracao/EditarJogo.jsx'
 import NovoJogo from './paginas/Administracao/NovoJogo.jsx'
 import Cadastro from './paginas/Cadastro/Cadastro.jsx'
+import Carrinho from './paginas/Carrinho.jsx'
 
 function App() {
   return (
@@ -19,6 +20,9 @@ function App() {
         <Route path="login" element={<Login />} />
         <Route path="cadastro" element={<Cadastro />} />
         <Route path="jogos/:id" element={<DetalheJogo />} />
+        <Route element={<RotaProtegida />}>
+          <Route path="carrinho" element={<Carrinho />} />
+        </Route>
         <Route element={<RotaProtegida somenteAdministrador />}>
           <Route
             path="admin/jogos"
