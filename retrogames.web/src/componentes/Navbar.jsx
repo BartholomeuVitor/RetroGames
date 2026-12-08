@@ -5,6 +5,7 @@ import { useAutenticacao } from '../hooks/useAutenticacao.js'
 function Navbar() {
   const { usuario, carregando, estaAutenticado, ehAdministrador, sair } =
     useAutenticacao()
+  const ehCliente = estaAutenticado && usuario?.perfil === 'Cliente'
   const [saindo, setSaindo] = useState(false)
   const [mensagemErro, setMensagemErro] = useState('')
   const navegar = useNavigate()
@@ -63,6 +64,26 @@ function Navbar() {
                   <span className="navbar-text me-sm-3">
                     Olá, {usuario.nome}
                   </span>
+                  {ehCliente && (
+                    <>
+                      <NavLink
+                        className={({ isActive }) =>
+                          `nav-link${isActive ? ' active' : ''}`
+                        }
+                        to="/carrinho"
+                      >
+                        Carrinho
+                      </NavLink>
+                      <NavLink
+                        className={({ isActive }) =>
+                          `nav-link${isActive ? ' active' : ''}`
+                        }
+                        to="/meus-pedidos"
+                      >
+                        Meus pedidos
+                      </NavLink>
+                    </>
+                  )}
                   {ehAdministrador && (
                     <div className="nav-item dropdown">
                       <button
