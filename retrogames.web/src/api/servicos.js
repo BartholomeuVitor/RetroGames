@@ -84,6 +84,11 @@ export const condicaoJogoApi = {
 }
 
 export const autenticacaoApi = {
+  async cadastrar(dados) {
+    const resposta = await api.post('/Autenticacao/cadastrar', dados)
+    return resposta.data.data
+  },
+
   async entrar(email, senha) {
     const resposta = await api.post('/Autenticacao/login', {
       email,

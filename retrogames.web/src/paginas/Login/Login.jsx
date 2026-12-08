@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { obterMensagemErro } from '../../api/erros.js'
 import { useAutenticacao } from '../../hooks/useAutenticacao.js'
 
@@ -75,6 +75,9 @@ function Login() {
           {enviando ? 'Entrando...' : 'Entrar'}
         </button>
       </form>
+      <p className="mt-3 text-center">
+        Ainda não possui uma conta? <Link to="/cadastro">Cadastre-se</Link>
+      </p>
     </section>
   )
 }

@@ -49,6 +49,12 @@ function AutenticacaoProvider({ children }) {
     return usuarioAutenticado
   }, [])
 
+  const cadastrar = useCallback(async (dados) => {
+    const novoUsuario = await autenticacaoApi.cadastrar(dados)
+    setUsuario(novoUsuario)
+    return novoUsuario
+  }, [])
+
   const sair = useCallback(async () => {
     await autenticacaoApi.sair()
     setUsuario(null)
@@ -61,9 +67,10 @@ function AutenticacaoProvider({ children }) {
       estaAutenticado: Boolean(usuario),
       ehAdministrador: usuario?.perfil === 'Administrador',
       entrar,
+      cadastrar,
       sair,
     }),
-    [usuario, carregando, entrar, sair],
+    [usuario, carregando, entrar, cadastrar, sair],
   )
 
   return (

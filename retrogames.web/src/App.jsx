@@ -9,6 +9,7 @@ import AdministracaoJogos from './paginas/Administracao/AdministracaoJogos.jsx'
 import AdministracaoPlataformas from './paginas/Administracao/AdministracaoPlataformas.jsx'
 import EditarJogo from './paginas/Administracao/EditarJogo.jsx'
 import NovoJogo from './paginas/Administracao/NovoJogo.jsx'
+import Cadastro from './paginas/Cadastro/Cadastro.jsx'
 
 function App() {
   return (
@@ -16,6 +17,7 @@ function App() {
       <Route element={<Layout />}>
         <Route index element={<Catalogo />} />
         <Route path="login" element={<Login />} />
+        <Route path="cadastro" element={<Cadastro />} />
         <Route path="jogos/:id" element={<DetalheJogo />} />
         <Route element={<RotaProtegida somenteAdministrador />}>
           <Route
